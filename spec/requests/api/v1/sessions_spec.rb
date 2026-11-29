@@ -14,17 +14,19 @@ RSpec.describe "API v1 sessions", type: :request do
   end
 
   def sign_in_via_api
-    post "/api/v1/sessions", params: { username: "test-admin", password: "test-password" }.to_json, headers: json_headers
+    get "/api/v1/sessions"
+    post "/api/v1/sessions", params: { username: "test-admin", password: "test-password" }.to_json, headers: json_headers.merge("X-CSRF-Token" => response.headers["X-CSRF-Token"])
   end
 
   it "returns 401 JSON for anonymous requests" do
     get "/api/v1/sessions"
 
     expect(response).to have_http_status(:unauthorized)
+    expect(response.headers["X-CSRF-Token"]).to be_present
     expect(JSON.parse(response.body)).to eq("error" => { "code" => "unauthorized", "message" => "Authentication required" })
   end
 
-  it "creates a session with valid credentials without requiring CSRF" do
+  it "creates a session with valid credentials and a CSRF token" do
     sign_in_via_api
 
     expect(response).to have_http_status(:created)
@@ -35,10 +37,22 @@ RSpec.describe "API v1 sessions", type: :request do
   end
 
   it "rejects invalid credentials with one generic 401" do
-    post "/api/v1/sessions", params: { username: "test-admin", password: "wrong" }.to_json, headers: json_headers
+    get "/api/v1/sessions"
+    post "/api/v1/sessions", params: { username: "test-admin", password: "wrong" }.to_json, headers: json_headers.merge("X-CSRF-Token" => response.headers["X-CSRF-Token"])
 
     expect(response).to have_http_status(:unauthorized)
     expect(JSON.parse(response.body)).to eq("error" => { "code" => "unauthorized", "message" => "Invalid credentials" })
+  end
+
+  it "rejects login with a missing or invalid CSRF token" do
+    get "/api/v1/sessions"
+    [nil, "forged"].each do |token|
+      post "/api/v1/sessions", params: { username: "test-admin", password: "test-password" }.to_json, headers: json_headers.merge("X-CSRF-Token" => token)
+      expect(response).to have_http_status(:unprocessable_content)
+      expect(JSON.parse(response.body).dig("error", "code")).to eq("invalid_csrf_token")
+    end
+    get "/api/v1/sessions"
+    expect(response).to have_http_status(:unauthorized)
   end
 
   it "shows the operator and a CSRF token for an authenticated session" do

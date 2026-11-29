@@ -3925,6 +3925,10 @@ export type CreateSessionErrors = {
      * Unauthenticated
      */
     401: Error;
+    /**
+     * Validation or forgery-protection failure
+     */
+    422: Error;
 };
 
 export type CreateSessionError = CreateSessionErrors[keyof CreateSessionErrors];

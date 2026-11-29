@@ -1464,8 +1464,9 @@ paths:
     post:
       operationId: createSession
       summary: Log in
-      description: Exempt from CSRF verification; no session exists yet.
-      security: []
+      description: Obtain a CSRF token from the X-CSRF-Token header of a GET /api/v1/sessions response before logging in.
+      security:
+        - csrf: []
       requestBody:
         required: true
         content:
@@ -1481,6 +1482,8 @@ paths:
                 $ref: "#/components/schemas/Session"
         "401":
           $ref: "#/components/responses/Unauthorized"
+        "422":
+          $ref: "#/components/responses/UnprocessableEntity"
     delete:
       operationId: deleteSession
       summary: Log out

@@ -1,8 +1,10 @@
 class Api::V1::SessionsController < Api::V1::BaseController
-  skip_before_action :authenticate_operator!, only: :create
-  skip_before_action :verify_authenticity_token, only: :create
+  skip_before_action :authenticate_operator!, only: %i[show create]
 
   def show
+    authenticate_operator!
+    return if performed?
+
     render json: { operator: { username: operator_username } }
   end
 

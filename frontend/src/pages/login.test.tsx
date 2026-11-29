@@ -38,6 +38,7 @@ describe("Login", () => {
   it("posts credentials to /api/v1/sessions and enters the app on success", async () => {
     const fetchMock = vi
       .fn()
+      .mockResolvedValueOnce(jsonResponse(401, { error: { code: "unauthorized" } }))
       .mockResolvedValueOnce(jsonResponse(201, { operator: { username: "test-admin" } }))
       .mockResolvedValue(jsonResponse(200, { operator: { username: "test-admin" } }));
     vi.stubGlobal("fetch", fetchMock);
@@ -54,6 +55,7 @@ describe("Login", () => {
       "/api/v1/sessions",
       expect.objectContaining({
         method: "POST",
+        headers: expect.objectContaining({ "X-CSRF-Token": "tok" }),
         body: JSON.stringify({ username: "test-admin", password: "test-password" })
       })
     );
