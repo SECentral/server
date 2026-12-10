@@ -37,7 +37,7 @@
     "eslint-plugin-react-hooks": "^7.1.1",
     "eslint-plugin-react-refresh": "^0.5.7",
     "jsdom": "^31.0.1",
-    "typescript": "~5.8.3",
+    "typescript": "~6.0.3",
     "typescript-eslint": "^8.72.2",
     "vite": "^8.3.8",
     "vitest": "^5.1.0"
@@ -45,6 +45,9 @@
   "overrides": {
     "@hey-api/json-schema-ref-parser": {
       "js-yaml": "4.3.2"
+    },
+    "@hey-api/shared": {
+      "cross-spawn": "7.1.2"
     }
   }
 }
